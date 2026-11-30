@@ -1,0 +1,50 @@
+{"transcript_id": "AVT-001", "caller_gender": "Female", "evidence": "agent addresses caller as ma'am (26x); caller: 'my husband is away'; name Farina", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-002", "caller_gender": "Male", "evidence": "agent: 'Hi sir' (16x); caller name Ritesh Arun Vaid; patients are his parents", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-003", "caller_gender": "Male", "evidence": "agent: 'Yes sir, greetings'; caller: 'I will consult my wife'", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-004", "caller_gender": "Male", "evidence": "agent addresses caller as sir (12x); caller calls agent ma'am; patient is his mother", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-005", "caller_gender": "Male", "evidence": "agent addresses caller as sir (17x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-006", "caller_gender": "Male", "evidence": "agent addresses caller as sir (15x); caller is the 71-year-old patient", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-007", "caller_gender": "Male", "evidence": "agent: 'am I speaking to Mr. Kartik?'; sir (9x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-008", "caller_gender": "Male", "evidence": "caller: 'I am Renu's husband speaking'; agent sir at booking. NOTE: wife (patient) also speaks mid-call ('let me talk to my husband')", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-009", "caller_gender": "Male", "evidence": "agent addresses caller as sir (14x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-010", "caller_gender": "Female", "evidence": "agent addresses caller as ma'am (18x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-011", "caller_gender": "Female", "evidence": "caller: 'after discussing it with my husband'; agent ma'am (18x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-012", "caller_gender": "Male", "evidence": "agent sir (12x); caller mentions 'my wife'", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-013", "caller_gender": "Male", "evidence": "agent sir (24x); caller calls agent ma'am", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-014", "caller_gender": "Male", "evidence": "agent sir (10x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-015", "caller_gender": "Male", "evidence": "agent: 'Can you hear me, sir?'; addressed as Rayan ji; patient is his mother", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-016", "caller_gender": "Female", "evidence": "caller: 'I am Meera speaking'; agent ma'am (22x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-017", "caller_gender": "Male", "evidence": "agent sir (14x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-018", "caller_gender": "Male", "evidence": "agent sir (8x); patient is his father", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-019", "caller_gender": "Male", "evidence": "agent: 'Okay, okay sir'; patient is caller's mom", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-020", "caller_gender": "Male", "evidence": "agent sir (17x); caller mentions 'my wife'", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-021", "caller_gender": "Female", "evidence": "agent addresses caller as ma'am (13x); caller also calls agent ma'am", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-022", "caller_gender": "Male", "evidence": "agent sir (4x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-023", "caller_gender": "Female", "evidence": "agent ma'am (18x); addressed as Pooja ji", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-024", "caller_gender": "Male", "evidence": "agent sir (11x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-025", "caller_gender": "Female", "evidence": "agent ma'am (21x); caller name Roshni", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-026", "caller_gender": "Female", "evidence": "agent: 'Yes, ma'am' (3x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-027", "caller_gender": "Male", "evidence": "agent sir (9x); patient is a female relative", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-028", "caller_gender": "Female", "evidence": "agent ma'am (5x); caller name Sana Fariha; caller mentions 'my husband'", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-029", "caller_gender": "Male", "evidence": "agent sir (3x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-030", "caller_gender": "Female", "evidence": "agent ma'am (7x); patient is her mother", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-031", "caller_gender": "Male", "evidence": "caller: 'this isn't my number, it's my wife's'; name Nalin Venn; agent sir", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-032", "caller_gender": "Male", "evidence": "agent sir; addressed as Vikram ji", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-033", "caller_gender": "Male", "evidence": "agent: 'am I speaking to Mr. R S Dheer?'; sir", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-034", "caller_gender": "Male", "evidence": "agent sir (6x); caller mentions 'my wife'", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-035", "caller_gender": "Male", "evidence": "caller: 'My name is Sameer, sir'; agent sir", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-036", "caller_gender": "Female", "evidence": "agent ma'am (8x); agent: 'your husband'; caller confirms 'Husband'", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-037", "caller_gender": "Female", "evidence": "agent: 'Miss Kavita Vedar', ma'am (9x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-038", "caller_gender": "Male", "evidence": "agent sir (6x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-039", "caller_gender": "Male", "evidence": "no agent honorific; caller: 'My name is Zayan' (male name)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-040", "caller_gender": "Male", "evidence": "agent sir (18x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-041", "caller_gender": "Male", "evidence": "agent: 'Mr. Dev Mehta', sir (23x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-042", "caller_gender": "Male", "evidence": "agent: 'Sir, at Aster Vale...' (only cue)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-043", "caller_gender": "Female", "evidence": "agent ma'am (11x); caller calls agent sir", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-044", "caller_gender": "Male", "evidence": "agent: 'Hi sir', 'Mr. Naren'", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-045", "caller_gender": "Male", "evidence": "agent sir (8x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-046", "caller_gender": "Female", "evidence": "agent ma'am (20x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-047", "caller_gender": "Male", "evidence": "agent sir (12x)", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-048", "caller_gender": "Male", "evidence": "agent: 'I was saying, sir', 'Okay, sir'", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-049", "caller_gender": "Male", "evidence": "agent: 'Mr. Pranav'; no agent sir/ma'am", "annotator": "manual (candidate), from transcript cues"}
+{"transcript_id": "AVT-050", "caller_gender": "Male", "evidence": "agent sir (6x); caller calls agent ma'am", "annotator": "manual (candidate), from transcript cues"}
