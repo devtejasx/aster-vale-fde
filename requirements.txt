@@ -1,0 +1,5 @@
+# Runtime: Python >= 3.10 standard library only (tested on CPython 3.12.10).
+# The Groq API is called over HTTPS with urllib; no SDK is required.
+#
+# Optional, only for scripts/xlsx_to_jsonl.py (re-exporting the workbook):
+openpyxl==3.1.5

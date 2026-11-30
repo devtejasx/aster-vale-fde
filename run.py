@@ -25,6 +25,18 @@ from aster_vale.timeparse import fallback, fmt, parse_call_start
 INPUT_FIELDS = ("transcript_id", "call_started_at", "timezone", "transcript")
 
 
+def load_env_file(path: Path) -> None:
+    """Fill GROQ_API_KEY from a KEY=VALUE file without overriding the real environment."""
+    import os
+
+    if not path.exists() or os.environ.get("GROQ_API_KEY"):
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        key, sep, value = line.strip().partition("=")
+        if sep and key.strip() == "GROQ_API_KEY":
+            os.environ["GROQ_API_KEY"] = value.strip().strip('"').strip("'")
+
+
 def safe_default(rec: dict) -> dict:
     """Last-resort output when the LLM is unreachable, so the record stays parseable."""
     ref = parse_call_start(rec["call_started_at"])
@@ -60,8 +72,9 @@ def process(rec: dict, settings: GenerationSettings, cache_dir, trace_out: bool)
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--input", required=True, help="input JSONL path")
-    ap.add_argument("--output", required=True, help="prediction JSONL path")
+    ap.add_argument("--input", help="input JSONL path")
+    ap.add_argument("--output", help="prediction JSONL path")
+    ap.add_argument("--list-models", action="store_true", help="print the Groq model ids on this account and exit")
     ap.add_argument("--model", default=GenerationSettings.model)
     ap.add_argument("--reasoning-effort", default=GenerationSettings.reasoning_effort,
                     help="low|medium|high for reasoning models; 'none' to omit")
@@ -69,7 +82,17 @@ def main(argv=None) -> int:
     ap.add_argument("--cache-dir", default=".cache/llm", help="response cache dir; '' disables")
     ap.add_argument("--trace", default=None, help="optional JSONL with extraction evidence + usage per record")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--env-file", default=None,
+                    help="optional KEY=VALUE file; only fills GROQ_API_KEY if it is not already in the environment")
     args = ap.parse_args(argv)
+    if args.env_file:
+        load_env_file(Path(args.env_file))
+    if args.list_models:
+        from aster_vale.groq_client import list_models
+        print("\n".join(list_models()))
+        return 0
+    if not args.input or not args.output:
+        ap.error("--input and --output are required")
 
     settings = GenerationSettings(
         model=args.model,
