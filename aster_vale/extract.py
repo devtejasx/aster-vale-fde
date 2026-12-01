@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
-from .groq_client import Completion, GenerationSettings, chat
+from .llm_client import Completion, GenerationSettings, chat
 from .timeparse import DAY_KINDS, parse_call_start
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +21,8 @@ TOP_KEYS = (
 BLOCKERS = {"family_discussion", "cost", "travel_constraint", "current_treatment", "treatment_concern"}
 CALLBACK_STATUS = {"agreed", "unacknowledged", "rejected", "cancelled", "none"}
 NEXT_STEPS = {"information_review", "vague_deferral", "none"}
+# Only settings that change the model's answer belong in the cache key (not timeouts/retries).
+GENERATION_KEYS = ("model", "temperature", "top_p", "seed", "reasoning_effort", "json_mode", "num_ctx")  # max tokens only bounds length
 
 
 def load_prompts() -> tuple[str, str, str]:
@@ -98,13 +100,17 @@ def cache_key(messages: list[dict], settings: GenerationSettings) -> str:
     This caches the model's own answer to an identical request, so re-runs do not
     re-spend tokens. It never stores or looks up gold labels.
     """
-    blob = json.dumps({"m": messages, "s": settings.to_dict()}, sort_keys=True, ensure_ascii=False)
+    gen = {k: v for k, v in settings.to_dict().items() if k in GENERATION_KEYS}
+    blob = json.dumps({"m": messages, "s": gen}, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
 
 
 def extract(record: dict, settings: GenerationSettings, cache_dir: Optional[Path] = None,
-            max_repairs: int = 2) -> tuple[dict, dict]:
-    """Return (extraction, meta). meta has usage, attempts, latency, cache flag."""
+            max_repairs: int = 2, chat_fn=chat) -> tuple[dict, dict]:
+    """Return (extraction, meta). meta has usage, attempts, latency, cache flag.
+
+    chat_fn is injectable for tests; the default calls Ollama (aster_vale.llm_client).
+    """
     messages = build_messages(record)
     key = cache_key(messages, settings)
     if cache_dir is not None:
@@ -118,7 +124,7 @@ def extract(record: dict, settings: GenerationSettings, cache_dir: Optional[Path
     convo = list(messages)
     last_problem = ""
     for repair in range(max_repairs + 1):
-        comp: Completion = chat(convo, settings)
+        comp: Completion = chat_fn(convo, settings)
         meta["attempts"] += comp.attempts
         meta["latency_s"] += comp.latency_s
         meta["model"] = comp.model

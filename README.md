@@ -4,22 +4,25 @@ Submission for the Forward Deployed Engineer transcript-labelling assignment (po
 
 | Task | What it does | Entry point |
 |---|---|---|
-| 1. Call labelling | Predicts `disposition`, `sub_disposition`, `lead_quality`, `next_call_at` for each call with an open model on Groq + deterministic Python rules | `run.py` |
+| 1. Call labelling | Predicts `disposition`, `sub_disposition`, `lead_quality`, `next_call_at` for each call with an open model served by Ollama + deterministic Python rules | `run.py` |
 | 2. Caller gender | Predicts the gender of the customer speaking on the call with rules and Naive Bayes only (no transformer models) | `gender_run.py` |
+
+> **Provider note.** The brief names Groq as the provider. This submission runs the model through Ollama instead, by choice, so the whole run is local and needs no API key. Everything model-specific sits in one module, `aster_vale/llm_client.py`; prompts, rules and output do not depend on the provider.
 
 ## Quick start
 
 Python 3.10+ and nothing else (standard library only; tested on CPython 3.12.10).
 
 ```powershell
-$env:GROQ_API_KEY = "gsk_..."          # read from the environment, never logged
+# needs the Ollama app running locally (https://ollama.com/download) and the model pulled once:
+ollama pull qwen2.5:3b
 python run.py --input data/input_50.jsonl --output predictions/predictions_50.jsonl --trace reports/trace_50.jsonl
 python evaluate.py --pred predictions/predictions_50.jsonl --errors
 python gender_run.py --input data/input_50.jsonl --output reports/gender_predictions.jsonl --reference data/gender_reference.jsonl --ablation
 python -m unittest discover -s tests -t .
 ```
 
-bash equivalent: `GROQ_API_KEY=gsk_... python run.py --input data/input_50.jsonl --output predictions/predictions_50.jsonl`.
+To use Ollama Cloud instead of the local app, set `OLLAMA_API_KEY` (read from the environment, never logged) and pass a cloud model, e.g. `--model gpt-oss:120b`. `OLLAMA_API_BASE` points the runner at any other Ollama server.
 
 The evaluator's one command for unseen calls is:
 
@@ -29,19 +32,20 @@ python run.py --input <input.jsonl> --output <predictions.jsonl>
 
 Each input line needs `transcript_id`, `call_started_at`, `timezone` and `transcript`. Any other field (for example gold labels) is dropped before the workflow sees the record. Output is one JSON object per line with exactly the five contract keys; `next_call_at` is an ISO timestamp with seconds and `+05:30`, or JSON `null`.
 
-Useful flags: `--model`, `--reasoning-effort low|medium|high|none`, `--workers N` (default 2), `--cache-dir ''` (disable the response cache), `--trace file.jsonl` (per-record evidence, token usage and latency), `--env-file .env` (convenience; never overrides a real `GROQ_API_KEY`), `--list-models`.
+Useful flags: `--model`, `--num-ctx` (default 16384), `--reasoning-effort low|medium|high|none` (Ollama `think`), `--workers N` (default 1), `--cache-dir ''` (disable the response cache), `--trace file.jsonl` (per-record evidence, token usage and latency), `--env-file .env` (convenience; never overrides a key already in the environment), `--list-models`.
 
 ## Repository layout
 
 ```
 run.py                     Task 1 runner: input JSONL -> prediction JSONL
+scripts/run_until_done.sh  re-runs run.py until every record succeeds (quota / flaky-server helper)
 evaluate.py                scoring contract (sub only with correct parent), dev/holdout split, error list
 gender_run.py              Task 2 runner + evaluation + ablations + label-swap stress test
 prompts/system.md          system prompt (complete, final)
 prompts/user.md            user prompt template
 prompts/examples.md        fixed boundary examples, excerpts from dev-split training calls only
 aster_vale/extract.py      prompt assembly, line numbering, JSON parsing, schema check, repair retries, cache
-aster_vale/groq_client.py  stdlib HTTP client: retries, Retry-After, timeouts, usage, price table
+aster_vale/llm_client.py   Ollama HTTP client (stdlib, native /api/chat): server selection, retries, timeouts, usage
 aster_vale/combine.py      deterministic disposition / sub / lead quality / next_call_at rules
 aster_vale/timeparse.py    callback and consultation date-time resolver (F1-F12)
 aster_vale/schema.py       label vocabulary + output-contract validation
@@ -58,7 +62,7 @@ tests/                     49 unit tests (policy boundary examples EX1-EX6, F-ru
 The hint in the brief is followed literally: the model answers small, evidence-backed questions, and Python combines the answers.
 
 ```
-transcript --(line ids only)--> LLM (Groq, JSON mode, temperature 0)
+transcript --(line ids only)--> LLM (Ollama, JSON mode, temperature 0)
    Q1 meaningful conversation?    Q2 invalid reasons (wrong contact, test, no pain need, under 15, outside area)
    Q3 final refusal / do-not-contact?    Q4 mutually confirmed consultation? mode? replacement? when?
    Q5 final open blockers + primary    Q6 next step (information review / vague deferral)
@@ -91,18 +95,20 @@ The model never writes a calendar date. It copies what was said into a time spec
 
 | Setting | Value |
 |---|---|
-| Provider / endpoint | Groq, `https://api.groq.com/openai/v1/chat/completions` |
-| Model ID | `openai/gpt-oss-120b` (default; open-weight). See `docs/ERROR_ANALYSIS.md` for the exact id used for the submitted predictions. |
-| temperature / top_p / seed | 0 / 1 / 7 |
-| reasoning_effort | `medium` (sent only to reasoning models: gpt-oss, qwen3) |
-| max_completion_tokens | 8000 |
-| response_format | `{"type": "json_object"}` |
-| HTTP timeout | 120 s per request |
-| Retries | up to 6 attempts on 429/5xx/network errors, exponential backoff 2 s → 60 s cap with jitter, `Retry-After` honoured; 4xx client errors are not retried |
+| Provider / endpoint | Ollama, native `POST /api/chat`. Server: `OLLAMA_API_BASE` if set; else Ollama Cloud (`https://ollama.com`) when `OLLAMA_API_KEY` is set; else the local app at `http://127.0.0.1:11434` |
+| Model ID | `qwen2.5:3b` (Qwen2.5 3B Instruct, open-weight, Q4_K_M as served by Ollama; default). The exact id and digest used for the submitted predictions are in `docs/ERROR_ANALYSIS.md` |
+| temperature / top_p / seed | 0 / 1 / 7 (Ollama `options`) |
+| think | not sent by default (qwen2.5 has no thinking mode); `--reasoning-effort` maps to Ollama `think` (levels for gpt-oss, on/off for others) |
+| num_predict | 4096 |
+| num_ctx | 16384 (a prompt is about 6K tokens, so Ollama's 4K default context would silently cut it) |
+| format | `"json"` (Ollama JSON mode) |
+| HTTP timeout | 1800 s per request (CPU inference takes minutes per call) |
+| Retries | up to 5 attempts on 429/5xx/network errors; waits for `Retry-After`, else exponential backoff 2 s → 90 s cap, plus jitter; 4xx client errors are not retried; a quota or no-credits answer fails fast |
 | JSON repair | tolerant parser (code fences, think blocks, outermost object); on schema problems the model is asked to correct its JSON, up to 2 repair turns |
 | Failure fallback | if a record still fails, it is written as `Follow-up Required / Further Discussion / Medium / call+1d 11:00`, reported on stderr and in the trace, and the run exits non-zero |
-| Concurrency | 2 workers (rate-limit friendly) |
-| Cache | `.cache/llm/<sha256(request)>.json`: the model's own answer for an identical request (prompt + transcript + settings). It never stores gold labels; delete it or pass `--cache-dir ''` for a cold run. Not committed. |
+| Concurrency | 1 worker by default (one local model saturates the CPU) |
+| Cache | `.cache/llm/<sha256(request)>.json`: the model's own answer for an identical request (messages + model, temperature, top_p, seed, think, JSON mode, num_ctx). It never stores gold labels; delete it or pass `--cache-dir ''` for a cold run. Not committed. |
+| Cost | none per token: the model runs locally (Ollama Cloud bills by plan, not per token), so the run summary reports tokens and wall-clock time and leaves `estimated_cost_usd` null |
 
 ### Prompt ownership
 

@@ -18,23 +18,25 @@ from pathlib import Path
 from aster_vale import POLICY_VERSION, __version__
 from aster_vale.combine import combine
 from aster_vale.extract import extract
-from aster_vale.groq_client import GenerationSettings, GroqError, estimate_cost
+from aster_vale.llm_client import GenerationSettings, LLMError, chat, estimate_cost, list_models
 from aster_vale.schema import OUTPUT_KEYS, validate_prediction
 from aster_vale.timeparse import fallback, fmt, parse_call_start
 
 INPUT_FIELDS = ("transcript_id", "call_started_at", "timezone", "transcript")
+ENV_KEYS = ("OLLAMA_API_KEY", "OLLAMA_API_BASE")
 
 
 def load_env_file(path: Path) -> None:
-    """Fill GROQ_API_KEY from a KEY=VALUE file without overriding the real environment."""
+    """Fill API keys from a KEY=VALUE file without overriding the real environment."""
     import os
 
-    if not path.exists() or os.environ.get("GROQ_API_KEY"):
+    if not path.exists():
         return
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         key, sep, value = line.strip().partition("=")
-        if sep and key.strip() == "GROQ_API_KEY":
-            os.environ["GROQ_API_KEY"] = value.strip().strip('"').strip("'")
+        key = key.strip()
+        if sep and key in ENV_KEYS and not os.environ.get(key):
+            os.environ[key] = value.strip().strip('"').strip("'")
 
 
 def safe_default(rec: dict) -> dict:
@@ -48,17 +50,17 @@ def safe_default(rec: dict) -> dict:
     }
 
 
-def process(rec: dict, settings: GenerationSettings, cache_dir, trace_out: bool) -> tuple[dict, dict]:
+def process(rec: dict, settings, cache_dir, trace_out: bool, chat_fn) -> tuple[dict, dict]:
     rec = {k: rec.get(k) for k in INPUT_FIELDS}  # input contract: only these fields
     t0 = time.monotonic()
     info: dict = {"transcript_id": rec["transcript_id"]}
     try:
-        ext, meta = extract(rec, settings, cache_dir=cache_dir)
+        ext, meta = extract(rec, settings, cache_dir=cache_dir, chat_fn=chat_fn)
         labels, trace = combine(ext, rec["call_started_at"])
         info.update(meta=meta, trace=trace)
         if trace_out:
             info["extraction"] = ext
-    except (GroqError, ValueError, KeyError) as e:
+    except (LLMError, ValueError, KeyError) as e:
         labels = safe_default(rec)
         info.update(error=str(e), meta={"usage": {}})
     pred = {"transcript_id": str(rec["transcript_id"]), **labels}
@@ -74,21 +76,21 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--input", help="input JSONL path")
     ap.add_argument("--output", help="prediction JSONL path")
-    ap.add_argument("--list-models", action="store_true", help="print the Groq model ids on this account and exit")
-    ap.add_argument("--model", default=GenerationSettings.model)
-    ap.add_argument("--reasoning-effort", default=GenerationSettings.reasoning_effort,
-                    help="low|medium|high for reasoning models; 'none' to omit")
-    ap.add_argument("--workers", type=int, default=2, help="parallel requests (mind Groq rate limits)")
+    ap.add_argument("--list-models", action="store_true", help="print the model ids the Ollama server offers and exit")
+    ap.add_argument("--model", default=GenerationSettings.model, help="Ollama model id")
+    ap.add_argument("--num-ctx", type=int, default=GenerationSettings.num_ctx, help="context window in tokens")
+    ap.add_argument("--reasoning-effort", default=None,
+                    help="Ollama think: low|medium|high (gpt-oss), on (others), none = off; omit for the model default")
+    ap.add_argument("--workers", type=int, default=1, help="parallel requests")
     ap.add_argument("--cache-dir", default=".cache/llm", help="response cache dir; '' disables")
     ap.add_argument("--trace", default=None, help="optional JSONL with extraction evidence + usage per record")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--env-file", default=None,
-                    help="optional KEY=VALUE file; only fills GROQ_API_KEY if it is not already in the environment")
+                    help="optional KEY=VALUE file; fills OLLAMA_API_KEY / OLLAMA_API_BASE only if not already in the environment")
     args = ap.parse_args(argv)
     if args.env_file:
         load_env_file(Path(args.env_file))
     if args.list_models:
-        from aster_vale.groq_client import list_models
         print("\n".join(list_models()))
         return 0
     if not args.input or not args.output:
@@ -96,7 +98,8 @@ def main(argv=None) -> int:
 
     settings = GenerationSettings(
         model=args.model,
-        reasoning_effort=None if args.reasoning_effort in (None, "", "none") else args.reasoning_effort,
+        num_ctx=args.num_ctx,
+        reasoning_effort=args.reasoning_effort or None,
     )
     cache_dir = Path(args.cache_dir) if args.cache_dir else None
 
@@ -116,7 +119,7 @@ def main(argv=None) -> int:
     t0 = time.monotonic()
     results: dict[int, tuple[dict, dict]] = {}
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-        futs = {pool.submit(process, r, settings, cache_dir, bool(args.trace)): i for i, r in enumerate(records)}
+        futs = {pool.submit(process, r, settings, cache_dir, bool(args.trace), chat): i for i, r in enumerate(records)}
         for n, fut in enumerate(as_completed(futs), 1):
             i = futs[fut]
             results[i] = fut.result()
@@ -138,7 +141,7 @@ def main(argv=None) -> int:
     errors = sum(1 for i in results if "error" in results[i][1])
     cost = estimate_cost(settings.model, pt, ct)
     summary = {
-        "policy_version": POLICY_VERSION, "runner_version": __version__,
+        "policy_version": POLICY_VERSION, "runner_version": __version__, "provider": "ollama",
         "settings": settings.to_dict(), "records": len(records), "errors": errors,
         "cached_records": cached, "prompt_tokens": pt, "completion_tokens": ct,
         "estimated_cost_usd": None if cost is None else round(cost, 4),
