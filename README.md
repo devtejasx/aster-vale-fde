@@ -177,4 +177,4 @@ Known limits: calls where two family members share the phone get one label (the 
 
 ## Data handling
 
-The data files contain the hiring team's de-identified transcripts. Keep this repository private and do not share it beyond the hiring team. `.env` and `.cache/` are gitignored, and no API key is stored anywhere in the repository.
+`data/` holds the 50 de-identified transcripts supplied in the candidate workbook, used unchanged. No API keys or other secrets are stored in this repository: keys are read from the environment only, and `.env` and `.cache/` are gitignored.
