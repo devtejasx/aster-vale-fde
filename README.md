@@ -7,11 +7,25 @@ Submission for the Forward Deployed Engineer transcript-labelling assignment (po
 | 1. Call labelling | Predicts `disposition`, `sub_disposition`, `lead_quality`, `next_call_at` for each call with an open model served by Ollama + deterministic Python rules | `run.py` |
 | 2. Caller gender | Predicts the gender of the customer speaking on the call with rules and Naive Bayes only (no transformer models) | `gender_run.py` |
 
-> **Provider note.** The brief names Groq as the provider. This submission runs the model through Ollama instead, by choice, so the whole run is local and needs no API key. Everything model-specific sits in one module, `aster_vale/llm_client.py`; prompts, rules and output do not depend on the provider.
+## Results at a glance
+
+| | Result |
+|---|---|
+| Task 1, all 50 calls (`qwen2.5:7b`) | **52.2 / 70 label points**: disposition 92%, sub-disposition 72%, lead quality 80%, next_call_at 60%, all four fields right on 40% of calls |
+| Task 1, 15 held-out calls never used in prompts | 50.3 / 70 |
+| Task 1 reliability | 50 / 50 calls labelled, 0 failures, 0 malformed model outputs (schema-constrained decoding) |
+| Task 2, caller gender (no transformers) | 50 / 50 against a hand-made reference; ablations and a speaker-tag swap stress test below |
+| Engineering | standard library only, 65 unit tests, CI on Python 3.10 and 3.12, every number reproducible from scripts in this repo |
+
+Full write-up: [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md) (iterations, failure patterns by call id, runtime, tokens, cost).
+
+> **Provider note.** The brief names Groq as the provider. This submission runs the model through Ollama instead, so the whole run is local and needs no API key. Everything model-specific sits in one module, `aster_vale/llm_client.py`; prompts, rules and output do not depend on the provider, so adding a Groq backend only touches that module (see [Next steps](#next-steps)).
 
 ## Quick start
 
 Python 3.10+ and nothing else (standard library only; tested on CPython 3.12.10).
+
+Running the model locally needs the [Ollama app](https://ollama.com/download), about 5 GB of disk for `qwen2.5:7b`, and 8 GB+ RAM. On a laptop CPU (Intel i7-1360P, no GPU) a call takes about 5 minutes, so all 50 calls take about 4-5 hours; any GPU is much faster. Answers are cached, so an interrupted run resumes where it stopped. The committed predictions and traces let you check every result without re-running the model.
 
 ```powershell
 # needs the Ollama app running locally (https://ollama.com/download) and the model pulled once:
@@ -64,7 +78,7 @@ tests/                     65 unit tests (policy examples EX1-EX6, F-rules, prec
 The hint in the brief is followed literally: the model answers small, evidence-backed questions, and Python combines the answers.
 
 ```
-transcript --(line ids only)--> LLM (Ollama, JSON mode, temperature 0)
+transcript --(line ids only)--> LLM (Ollama, JSON-schema-constrained output, temperature 0)
    Q1 meaningful conversation?    Q2 invalid reasons (wrong contact, test, no pain need, under 15, outside area)
    Q3 final refusal / do-not-contact?    Q4 mutually confirmed consultation? mode? replacement? when?
    Q5 final open blockers + primary    Q6 next step (information review / vague deferral)
@@ -154,6 +168,12 @@ Gender is not among the gold labels, so `data/gender_reference.jsonl` holds my o
 Reproduce: `python gender_run.py --input data/input_50.jsonl --output reports/gender_predictions.jsonl --reference data/gender_reference.jsonl --ablation --report reports/gender_eval.json`.
 
 Known limits: calls where two family members share the phone get one label (the stronger side) plus the flag; a call with no honorific, title, name or relation abstains as `Unknown` rather than guessing; the name lexicon is India-centric.
+
+## Next steps
+
+1. **Groq provider option**, as the brief asks: a second client behind the same interface, selected when `GROQ_API_KEY` is set, so a reviewer can run all 50 calls in minutes instead of hours. The same pipeline on a hosted 120B model already scored 56.1 / 70 in iteration 1.
+2. **Vague postponements**, the largest remaining error (10 of 20 wrong `next_call_at` values): a focused yes/no question or a majority vote over 3 seeds for that one field.
+3. **Cache-friendly prompt order**: move the fixed examples ahead of the per-call metadata, so more of each prompt is reused from Ollama's cache (about 15% faster on CPU).
 
 ## Data handling
 
