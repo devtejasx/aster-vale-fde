@@ -54,7 +54,8 @@ data/                      50 calls (inputs, inputs+gold), fixed dev/holdout spl
 predictions/               predictions for the 50 supplied calls
 reports/                   traces, metrics, gender predictions and evaluation
 docs/ERROR_ANALYSIS.md     iterations, per-field accuracy, failure patterns, runtime, tokens, cost
-tests/                     49 unit tests (policy boundary examples EX1-EX6, F-rules, precedence, gender cues)
+tests/                     65 unit tests (policy examples EX1-EX6, F-rules, precedence, gender cues, Ollama client, schema, cache)
+.github/workflows/         CI: unit tests on Python 3.10 + 3.12, gender evaluation, scoring
 ```
 
 ## Task 1 design

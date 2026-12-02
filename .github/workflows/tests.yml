@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests (stdlib only, no model server needed)
+        run: python -m unittest discover -s tests -t . -v
+      - name: Caller-gender evaluation reproduces the reported numbers
+        run: |
+          python gender_run.py --input data/input_50.jsonl --output /tmp/gender.jsonl \
+            --reference data/gender_reference.jsonl --ablation --report /tmp/gender_eval.json
+      - name: Scoring contract runs on the committed predictions
+        run: |
+          if [ -f predictions/predictions_50.jsonl ]; then
+            python evaluate.py --pred predictions/predictions_50.jsonl
+          fi
