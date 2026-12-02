@@ -98,7 +98,7 @@ The model never writes a calendar date. It copies what was said into a time spec
 | Setting | Value |
 |---|---|
 | Provider / endpoint | Ollama, native `POST /api/chat`. Server: `OLLAMA_API_BASE` if set; else Ollama Cloud (`https://ollama.com`) when `OLLAMA_API_KEY` is set; else the local app at `http://127.0.0.1:11434` |
-| Model ID | `qwen2.5:7b` (Qwen2.5 7B Instruct, open-weight, 7.6B parameters, Q4_K_M as served by Ollama, digest `845dbda0ea48`; default). `qwen2.5:3b` also runs (`--model qwen2.5:3b`). The exact id and digest used for the submitted predictions are in `docs/ERROR_ANALYSIS.md` |
+| Model ID | `qwen2.5:7b` (Qwen2.5 7B Instruct, open-weight, 7.6B parameters, Q4_K_M as served by Ollama, digest `845dbda0ea48`; default). The exact id and digest used for the submitted predictions are in `docs/ERROR_ANALYSIS.md` |
 | temperature / top_p / seed | 0 / 1 / 7 (Ollama `options`) |
 | think | not sent by default (qwen2.5 has no thinking mode); `--reasoning-effort` maps to Ollama `think` (levels for gpt-oss, on/off for others) |
 | num_predict | 4096 |
@@ -118,16 +118,14 @@ Everything sent to the model is in `prompts/`: the system prompt, the user templ
 
 ### Task 1 results
 
-Submitted run: `qwen2.5:7b` on a laptop CPU, all 50 calls labelled with 0 failures and 0 JSON repairs, median 4.96 min per call, 320,852 tokens, $0. The same pipeline with `qwen2.5:3b` is kept for comparison (`predictions/predictions_50_qwen2.5-3b.jsonl`).
+Submitted run: `qwen2.5:7b` on a laptop CPU, all 50 calls labelled with 0 failures and 0 JSON repairs, median 4.96 min per call, 320,852 tokens, $0.
 
 | Model | Split | disposition | sub | lead quality | next_call_at | exact | points /70 |
 |---|---|---|---|---|---|---|---|
 | **qwen2.5:7b (submitted)** | all (50) | **92%** | **72%** | **80%** | **60%** | **40%** | **52.2** |
 | qwen2.5:7b | holdout (15) | 87% | 73% | 80% | 53% | 47% | 50.3 |
-| qwen2.5:3b | all (50) | 82% | 40% | 78% | 16% | 10% | 35.2 |
-| qwen2.5:3b | holdout (15) | 80% | 40% | 87% | 13% | 13% | 35.7 |
 
-Prompts, rules and settings are identical across both runs; only `--model` changed. Moving from 3B to 7B added 17 points, and the 7B score is close to the 56.1 / 70 that a hosted 120B model reached with the same code (iteration 1). So the rules engine is sound and extraction quality sets the score. The 7B model's main remaining error is missing a vague postponement, which gives a callback at +1 day where the answer key has +3 days (10 of 20 next_call_at errors). [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md) covers the iterations, failure patterns with record ids, runtime, tokens, cost, and what would raise the score.
+The 7B score is close to the 56.1 / 70 that a hosted 120B model reached with the same code (iteration 1). So the rules engine is sound and extraction quality sets the score. The 7B model's main remaining error is missing a vague postponement, which gives a callback at +1 day where the answer key has +3 days (10 of 20 next_call_at errors). [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md) covers the iterations, failure patterns with record ids, runtime, tokens, cost, and what would raise the score.
 
 ## Task 2: caller gender without transformers
 

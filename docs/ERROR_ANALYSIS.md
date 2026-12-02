@@ -25,11 +25,8 @@ Scoring follows the contract: `sub_disposition` counts only when `disposition` i
 | **qwen2.5:7b** | all (50) | **92%** | **72%** | **80%** | **60%** | **40%** | **52.2** |
 | qwen2.5:7b | dev (35) | 94% | 71% | 80% | 63% | 37% | 53.0 |
 | qwen2.5:7b | holdout (15) | 87% | 73% | 80% | 53% | 47% | 50.3 |
-| qwen2.5:3b | all (50) | 82% | 40% | 78% | 16% | 10% | 35.2 |
-| qwen2.5:3b | dev (35) | 83% | 40% | 74% | 17% | 9% | 35.0 |
-| qwen2.5:3b | holdout (15) | 80% | 40% | 87% | 13% | 13% | 35.7 |
 
-Both runs use the same prompts, rules, schema and settings; only `--model` differs. Dev and holdout scores are close for each model, so the fixed boundary examples are not overfitting the dev calls. With 15 holdout calls, one call moves exact match by 6.7 points.
+An earlier `qwen2.5:3b` run with the same prompts, rules and settings scored 35.2 / 70 (iteration 4 below). Dev and holdout scores are close, so the fixed boundary examples are not overfitting the dev calls. With 15 holdout calls, one call moves exact match by 6.7 points.
 
 ## Iterations
 
@@ -73,7 +70,7 @@ Errors that did **not** occur: no schema violations, no invalid sub/parent pairs
 ollama pull qwen2.5:7b
 python run.py --input data/input_50.jsonl --output predictions/predictions_50.jsonl --trace reports/trace_50.jsonl
 python evaluate.py --pred predictions/predictions_50.jsonl --errors
-python scripts/compare_runs.py --run "qwen2.5:3b=predictions/predictions_50_qwen2.5-3b.jsonl,reports/trace_50_qwen2.5-3b.jsonl" --run "qwen2.5:7b=predictions/predictions_50_qwen2.5-7b.jsonl,reports/trace_50_qwen2.5-7b.jsonl" --out reports/comparison.md
+python scripts/compare_runs.py --run "qwen2.5:7b=predictions/predictions_50_qwen2.5-7b.jsonl,reports/trace_50_qwen2.5-7b.jsonl" --out reports/comparison.md
 ```
 
 Temperature 0 and a fixed seed make runs repeatable on the same Ollama build. CPU thread scheduling can still change an occasional token, so an exact rerun may differ by a record or two. The iteration-1 output files are kept outside this repository; its row above is quoted from that run's scored output.

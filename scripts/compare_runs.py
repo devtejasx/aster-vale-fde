@@ -2,8 +2,7 @@
 """Build the result tables for docs/ERROR_ANALYSIS.md from prediction + trace files.
 
     python scripts/compare_runs.py \
-        --run "qwen2.5:3b=predictions/predictions_50_qwen2.5-3b.jsonl,reports/trace_50_qwen2.5-3b.jsonl" \
-        --run "qwen2.5:7b=predictions/predictions_50.jsonl,reports/trace_50.jsonl" \
+        --run "qwen2.5:7b=predictions/predictions_50_qwen2.5-7b.jsonl,reports/trace_50_qwen2.5-7b.jsonl" \
         --out reports/comparison.md
 
 Every number in the error analysis comes from this script and evaluate.py, so it can be regenerated.
