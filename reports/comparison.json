@@ -67,5 +67,76 @@
    "lead_quality": 11,
    "next_call_at": 42
   }
+ },
+ "qwen2.5:7b": {
+  "scores": {
+   "all": {
+    "n": 50,
+    "accuracy": {
+     "disposition": 0.92,
+     "sub_disposition": 0.72,
+     "lead_quality": 0.8,
+     "next_call_at": 0.6
+    },
+    "exact_match": 0.4,
+    "label_points_of_70": 52.2
+   },
+   "dev": {
+    "n": 35,
+    "accuracy": {
+     "disposition": 0.9429,
+     "sub_disposition": 0.7143,
+     "lead_quality": 0.8,
+     "next_call_at": 0.6286
+    },
+    "exact_match": 0.3714,
+    "label_points_of_70": 53.0
+   },
+   "holdout": {
+    "n": 15,
+    "accuracy": {
+     "disposition": 0.8667,
+     "sub_disposition": 0.7333,
+     "lead_quality": 0.8,
+     "next_call_at": 0.5333
+    },
+    "exact_match": 0.4667,
+    "label_points_of_70": 50.33
+   }
+  },
+  "failed_records": 0,
+  "repair_turns": 0,
+  "prompt_tokens": 297090,
+  "completion_tokens": 23762,
+  "uncached_calls": 50,
+  "median_call_s": 297.7,
+  "sum_call_s": 24956.5,
+  "settings": {
+   "model": "qwen2.5:7b",
+   "temperature": 0.0,
+   "top_p": 1.0,
+   "seed": 7,
+   "max_completion_tokens": 4096,
+   "num_ctx": 16384,
+   "reasoning_effort": null,
+   "json_mode": true,
+   "structured_output": true,
+   "timeout_s": 1800.0,
+   "max_retries": 5,
+   "backoff_base_s": 2.0,
+   "backoff_cap_s": 90.0
+  },
+  "confusion": {
+   "Appointment Scheduled -> Follow-up Required": 1,
+   "Follow-up Required -> Appointment Scheduled": 1,
+   "Follow-up Required -> Invalid Lead": 1,
+   "Not Interested -> Follow-up Required": 1
+  },
+  "errors_by_field": {
+   "sub_disposition": 14,
+   "next_call_at": 20,
+   "lead_quality": 10,
+   "disposition": 4
+  }
  }
 }

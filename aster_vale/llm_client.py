@@ -33,7 +33,7 @@ class LLMError(RuntimeError):
 
 @dataclass
 class GenerationSettings:
-    model: str = "qwen2.5:3b"
+    model: str = "qwen2.5:7b"
     temperature: float = 0.0
     top_p: float = 1.0
     seed: Optional[int] = 7

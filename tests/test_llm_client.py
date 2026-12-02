@@ -165,7 +165,7 @@ class ExtractLoop(unittest.TestCase):
         msgs = ex.build_messages(RECORD)
         base = lc.GenerationSettings()
         self.assertEqual(ex.cache_key(msgs, base), ex.cache_key(msgs, lc.GenerationSettings(timeout_s=5, max_retries=1)))
-        self.assertNotEqual(ex.cache_key(msgs, base), ex.cache_key(msgs, lc.GenerationSettings(model="qwen2.5:7b")))
+        self.assertNotEqual(ex.cache_key(msgs, base), ex.cache_key(msgs, lc.GenerationSettings(model="qwen2.5:3b")))
 
     def test_gold_fields_never_reach_the_prompt(self):
         rec = {**RECORD, "disposition": "SECRET_GOLD_LABEL"}

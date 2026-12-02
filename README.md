@@ -15,7 +15,7 @@ Python 3.10+ and nothing else (standard library only; tested on CPython 3.12.10)
 
 ```powershell
 # needs the Ollama app running locally (https://ollama.com/download) and the model pulled once:
-ollama pull qwen2.5:3b
+ollama pull qwen2.5:7b
 python run.py --input data/input_50.jsonl --output predictions/predictions_50.jsonl --trace reports/trace_50.jsonl
 python evaluate.py --pred predictions/predictions_50.jsonl --errors
 python gender_run.py --input data/input_50.jsonl --output reports/gender_predictions.jsonl --reference data/gender_reference.jsonl --ablation
@@ -98,7 +98,7 @@ The model never writes a calendar date. It copies what was said into a time spec
 | Setting | Value |
 |---|---|
 | Provider / endpoint | Ollama, native `POST /api/chat`. Server: `OLLAMA_API_BASE` if set; else Ollama Cloud (`https://ollama.com`) when `OLLAMA_API_KEY` is set; else the local app at `http://127.0.0.1:11434` |
-| Model ID | `qwen2.5:3b` (Qwen2.5 3B Instruct, open-weight, Q4_K_M as served by Ollama; default). The exact id and digest used for the submitted predictions are in `docs/ERROR_ANALYSIS.md` |
+| Model ID | `qwen2.5:7b` (Qwen2.5 7B Instruct, open-weight, 7.6B parameters, Q4_K_M as served by Ollama, digest `845dbda0ea48`; default). `qwen2.5:3b` also runs (`--model qwen2.5:3b`). The exact id and digest used for the submitted predictions are in `docs/ERROR_ANALYSIS.md` |
 | temperature / top_p / seed | 0 / 1 / 7 (Ollama `options`) |
 | think | not sent by default (qwen2.5 has no thinking mode); `--reasoning-effort` maps to Ollama `think` (levels for gpt-oss, on/off for others) |
 | num_predict | 4096 |
@@ -118,14 +118,16 @@ Everything sent to the model is in `prompts/`: the system prompt, the user templ
 
 ### Task 1 results
 
-Submitted run: `qwen2.5:3b` on a laptop CPU, all 50 calls labelled with 0 failures in 4 h 18 min, 331,891 tokens, $0.
+Submitted run: `qwen2.5:7b` on a laptop CPU, all 50 calls labelled with 0 failures and 0 JSON repairs, median 4.96 min per call, 320,852 tokens, $0. The same pipeline with `qwen2.5:3b` is kept for comparison (`predictions/predictions_50_qwen2.5-3b.jsonl`).
 
-| Split | disposition | sub | lead quality | next_call_at | exact | points /70 |
-|---|---|---|---|---|---|---|
-| all (50) | 82% | 40% | 78% | 16% | 10% | 35.2 |
-| holdout (15) | 80% | 40% | 87% | 13% | 13% | 35.7 |
+| Model | Split | disposition | sub | lead quality | next_call_at | exact | points /70 |
+|---|---|---|---|---|---|---|---|
+| **qwen2.5:7b (submitted)** | all (50) | **92%** | **72%** | **80%** | **60%** | **40%** | **52.2** |
+| qwen2.5:7b | holdout (15) | 87% | 73% | 80% | 53% | 47% | 50.3 |
+| qwen2.5:3b | all (50) | 82% | 40% | 78% | 16% | 10% | 35.2 |
+| qwen2.5:3b | holdout (15) | 80% | 40% | 87% | 13% | 13% | 35.7 |
 
-The same prompts and rules on a hosted 120B open model (iteration 1) scored 56.1 / 70: 94% disposition, 76% next_call_at, 58% exact match. So the rules engine is sound and the 3B model's extraction is the bottleneck. It misses booked consultations and vague postponements. [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md) covers the iterations, failure patterns with record ids, runtime, tokens, cost, and what would raise the score.
+Prompts, rules and settings are identical across both runs; only `--model` changed. Moving from 3B to 7B added 17 points, and the 7B score is close to the 56.1 / 70 that a hosted 120B model reached with the same code (iteration 1). So the rules engine is sound and extraction quality sets the score. The 7B model's main remaining error is missing a vague postponement, which gives a callback at +1 day where the answer key has +3 days (10 of 20 next_call_at errors). [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md) covers the iterations, failure patterns with record ids, runtime, tokens, cost, and what would raise the score.
 
 ## Task 2: caller gender without transformers
 

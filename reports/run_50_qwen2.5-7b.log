@@ -1,0 +1,77 @@
+[1/50] AVT-001: Follow-up Required / Travel Constraint / Medium / 2026-10-20T11:00:00+05:30  (ok)
+[2/50] AVT-002: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[3/50] AVT-003: Follow-up Required / Cost Concern / Medium / 2026-10-17T11:00:00+05:30  (ok)
+[4/50] AVT-004: Follow-up Required / Family Discussion / Medium / 2026-10-15T18:00:00+05:30  (ok)
+[5/50] AVT-005: Appointment Scheduled / Clinic Visit / Medium / None  (ok)
+[6/50] AVT-006: Follow-up Required / Current Treatment / Low / 2026-10-19T11:00:00+05:30  (ok)
+[7/50] AVT-007: Follow-up Required / Treatment Concern / Medium / 2026-10-14T11:00:00+05:30  (ok)
+[8/50] AVT-008: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[9/50] AVT-009: Follow-up Required / Family Discussion / Medium / 2026-10-19T11:00:00+05:30  (ok)
+[10/50] AVT-010: Follow-up Required / Cost Concern / Not Assessable / 2026-10-18T11:00:00+05:30  (ok)
+[11/50] AVT-011: Follow-up Required / Family Discussion / Medium / 2026-10-13T16:00:00+05:30  (ok)
+[12/50] AVT-012: Appointment Scheduled / Clinic Visit / Medium / None  (ok)
+[13/50] AVT-013: Follow-up Required / Treatment Concern / Medium / 2026-10-16T11:00:00+05:30  (ok)
+[14/50] AVT-014: Follow-up Required / Treatment Concern / Medium / 2026-10-16T11:00:00+05:30  (ok)
+[15/50] AVT-015: Follow-up Required / Treatment Concern / Medium / 2026-10-18T11:00:00+05:30  (ok)
+[16/50] AVT-016: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[17/50] AVT-017: Follow-up Required / Travel Constraint / Medium / 2026-10-26T11:00:00+05:30  (ok)
+[18/50] AVT-018: Follow-up Required / Treatment Concern / Medium / 2026-10-16T11:00:00+05:30  (ok)
+[19/50] AVT-019: Follow-up Required / Travel Constraint / Medium / 2026-10-20T11:00:00+05:30  (ok)
+[20/50] AVT-020: Follow-up Required / Travel Constraint / Medium / 2026-10-19T11:00:00+05:30  (ok)
+[21/50] AVT-021: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[22/50] AVT-022: Follow-up Required / Treatment Concern / Medium / 2026-10-15T11:00:00+05:30  (ok)
+[23/50] AVT-023: Follow-up Required / Travel Constraint / Medium / 2026-10-17T11:00:00+05:30  (ok)
+[24/50] AVT-024: Follow-up Required / Travel Constraint / Medium / 2026-10-19T11:00:00+05:30  (ok)
+[25/50] AVT-025: Follow-up Required / Cost Concern / Medium / 2026-10-19T11:00:00+05:30  (ok)
+[26/50] AVT-026: Follow-up Required / Family Discussion / Medium / 2026-10-21T11:00:00+05:30  (ok)
+[27/50] AVT-027: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[28/50] AVT-028: Follow-up Required / Cost Concern / Medium / 2026-10-13T11:00:00+05:30  (ok)
+[29/50] AVT-029: Follow-up Required / Travel Constraint / Low / 2026-11-04T11:00:00+05:30  (ok)
+[30/50] AVT-030: Follow-up Required / Travel Constraint / Medium / 2026-10-21T11:00:00+05:30  (ok)
+[31/50] AVT-031: Follow-up Required / Travel Constraint / Medium / 2026-10-19T11:00:00+05:30  (ok)
+[32/50] AVT-032: Follow-up Required / Treatment Concern / Medium / 2026-10-18T11:00:00+05:30  (ok)
+[33/50] AVT-033: Not Interested / Explicit Refusal / Not Assessable / None  (ok)
+[34/50] AVT-034: Follow-up Required / Travel Constraint / Medium / 2026-10-13T11:00:00+05:30  (ok)
+[35/50] AVT-035: Follow-up Required / Cost Concern / Medium / 2026-10-16T11:00:00+05:30  (ok)
+[36/50] AVT-036: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[37/50] AVT-037: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[38/50] AVT-038: Follow-up Required / Current Treatment / Medium / 2026-10-20T11:00:00+05:30  (ok)
+[39/50] AVT-039: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[40/50] AVT-040: Follow-up Required / Travel Constraint / Low / 2026-11-01T11:00:00+05:30  (ok)
+[41/50] AVT-041: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[42/50] AVT-042: Follow-up Required / Treatment Concern / Not Assessable / 2026-10-15T11:00:00+05:30  (ok)
+[43/50] AVT-043: Follow-up Required / Family Discussion / Medium / 2026-10-15T11:00:00+05:30  (ok)
+[44/50] AVT-044: Follow-up Required / Travel Constraint / Medium / 2026-10-15T18:00:00+05:30  (ok)
+[45/50] AVT-045: Appointment Scheduled / Clinic Visit / High / None  (ok)
+[46/50] AVT-046: Invalid Lead / Outside Service Area / Not Qualified / None  (ok)
+[47/50] AVT-047: Follow-up Required / Travel Constraint / Medium / 2026-10-15T14:26:01+05:30  (ok)
+[48/50] AVT-048: Follow-up Required / Travel Constraint / Medium / 2026-10-18T11:00:00+05:30  (ok)
+[49/50] AVT-049: Follow-up Required / Family Discussion / Medium / 2026-10-21T11:00:00+05:30  (ok)
+[50/50] AVT-050: Follow-up Required / Travel Constraint / Medium / 2026-10-17T11:00:00+05:30  (ok)
+{
+ "policy_version": "assignment-v2",
+ "runner_version": "1.0.0",
+ "provider": "ollama",
+ "settings": {
+  "model": "qwen2.5:7b",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "seed": 7,
+  "max_completion_tokens": 4096,
+  "num_ctx": 16384,
+  "reasoning_effort": null,
+  "json_mode": true,
+  "structured_output": true,
+  "timeout_s": 1800.0,
+  "max_retries": 5,
+  "backoff_base_s": 2.0,
+  "backoff_cap_s": 90.0
+ },
+ "records": 50,
+ "errors": 0,
+ "cached_records": 0,
+ "prompt_tokens": 297090,
+ "completion_tokens": 23762,
+ "estimated_cost_usd": null,
+ "wall_clock_s": 24956.6
+}
