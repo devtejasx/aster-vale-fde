@@ -39,6 +39,7 @@ Useful flags: `--model`, `--num-ctx` (default 16384), `--reasoning-effort low|me
 ```
 run.py                     Task 1 runner: input JSONL -> prediction JSONL
 scripts/run_until_done.sh  re-runs run.py until every record succeeds (quota / flaky-server helper)
+scripts/compare_runs.py    side-by-side accuracy, tokens and latency for several runs (tables in docs/ERROR_ANALYSIS.md)
 evaluate.py                scoring contract (sub only with correct parent), dev/holdout split, error list
 gender_run.py              Task 2 runner + evaluation + ablations + label-swap stress test
 prompts/system.md          system prompt (complete, final)
@@ -52,7 +53,7 @@ aster_vale/schema.py       label vocabulary + output-contract validation
 aster_vale/gender/         Task 2: detector, name lexicon + char n-gram NB, speaker-role NB
 data/                      50 calls (inputs, inputs+gold), fixed dev/holdout split, gender reference
 predictions/               predictions for the 50 supplied calls
-reports/                   traces, metrics, gender predictions and evaluation
+reports/                   traces, run logs, model comparison, gender predictions and evaluation
 docs/ERROR_ANALYSIS.md     iterations, per-field accuracy, failure patterns, runtime, tokens, cost
 tests/                     65 unit tests (policy examples EX1-EX6, F-rules, precedence, gender cues, Ollama client, schema, cache)
 .github/workflows/         CI: unit tests on Python 3.10 + 3.12, gender evaluation, scoring
@@ -102,7 +103,7 @@ The model never writes a calendar date. It copies what was said into a time spec
 | think | not sent by default (qwen2.5 has no thinking mode); `--reasoning-effort` maps to Ollama `think` (levels for gpt-oss, on/off for others) |
 | num_predict | 4096 |
 | num_ctx | 16384 (a prompt is about 6K tokens, so Ollama's 4K default context would silently cut it) |
-| format | `"json"` (Ollama JSON mode) |
+| format | the extraction JSON schema (`aster_vale/output_schema.py`), so Ollama's grammar-constrained decoding can only emit valid keys and enum values; `"json"` mode is the fallback |
 | HTTP timeout | 1800 s per request (CPU inference takes minutes per call) |
 | Retries | up to 5 attempts on 429/5xx/network errors; waits for `Retry-After`, else exponential backoff 2 s → 90 s cap, plus jitter; 4xx client errors are not retried; a quota or no-credits answer fails fast |
 | JSON repair | tolerant parser (code fences, think blocks, outermost object); on schema problems the model is asked to correct its JSON, up to 2 repair turns |
@@ -114,6 +115,17 @@ The model never writes a calendar date. It copies what was said into a time spec
 ### Prompt ownership
 
 Everything sent to the model is in `prompts/`: the system prompt, the user template, and twelve fixed boundary examples. The examples are short excerpts taken only from the 35-call dev split (`data/split.json`, stratified, seed 42), so the 15 holdout calls are never shown to the model. Preprocessing adds `L001`-style line ids and nothing else; wording and speaker labels are unchanged. There are no lookups by id, hash or personal details.
+
+### Task 1 results
+
+Submitted run: `qwen2.5:3b` on a laptop CPU, all 50 calls labelled with 0 failures in 4 h 18 min, 331,891 tokens, $0.
+
+| Split | disposition | sub | lead quality | next_call_at | exact | points /70 |
+|---|---|---|---|---|---|---|
+| all (50) | 82% | 40% | 78% | 16% | 10% | 35.2 |
+| holdout (15) | 80% | 40% | 87% | 13% | 13% | 35.7 |
+
+The same prompts and rules on a hosted 120B open model (iteration 1) scored 56.1 / 70: 94% disposition, 76% next_call_at, 58% exact match. So the rules engine is sound and the 3B model's extraction is the bottleneck. It misses booked consultations and vague postponements. [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md) covers the iterations, failure patterns with record ids, runtime, tokens, cost, and what would raise the score.
 
 ## Task 2: caller gender without transformers
 
