@@ -21,6 +21,8 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
+from .output_schema import EXTRACTION_SCHEMA
+
 CLOUD_API_BASE = "https://ollama.com"
 LOCAL_API_BASE = "http://127.0.0.1:11434"
 
@@ -39,6 +41,7 @@ class GenerationSettings:
     num_ctx: int = 16384  # context window; a prompt is ~7.5K tokens, so the 4K default would truncate it
     reasoning_effort: Optional[str] = None  # Ollama "think": None = model default, "none" = off, low/medium/high for gpt-oss
     json_mode: bool = True
+    structured_output: bool = True  # send the extraction JSON schema as Ollama `format` (grammar-constrained)
     timeout_s: float = 1800.0  # local CPU inference can take many minutes per call
     max_retries: int = 5
     backoff_base_s: float = 2.0
@@ -132,7 +135,7 @@ def chat(messages: list[dict], s: GenerationSettings) -> Completion:
         options["seed"] = s.seed
     body: dict[str, Any] = {"model": s.model, "messages": messages, "stream": False, "options": options}
     if s.json_mode:
-        body["format"] = "json"
+        body["format"] = EXTRACTION_SCHEMA if s.structured_output else "json"
     think = _think_value(s.model, s.reasoning_effort)
     if think is not None:
         body["think"] = think

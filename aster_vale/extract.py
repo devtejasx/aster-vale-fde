@@ -22,7 +22,7 @@ BLOCKERS = {"family_discussion", "cost", "travel_constraint", "current_treatment
 CALLBACK_STATUS = {"agreed", "unacknowledged", "rejected", "cancelled", "none"}
 NEXT_STEPS = {"information_review", "vague_deferral", "none"}
 # Only settings that change the model's answer belong in the cache key (not timeouts/retries).
-GENERATION_KEYS = ("model", "temperature", "top_p", "seed", "reasoning_effort", "json_mode", "num_ctx")  # max tokens only bounds length
+GENERATION_KEYS = ("model", "temperature", "top_p", "seed", "reasoning_effort", "json_mode", "num_ctx", "structured_output")  # max tokens only bounds length
 
 
 def load_prompts() -> tuple[str, str, str]:
